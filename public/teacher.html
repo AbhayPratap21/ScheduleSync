@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>College Time Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background-color: #fff;
+      color: #000;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      background-color: #f0f0f0;
+      padding: 20px;
+      border-right: 1px solid #ccc;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 20px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      margin-bottom: 30px;
+    }
+
+    .sidebar ul li {
+      margin: 12px 0;
+      cursor: pointer;
+    }
+
+    .menu-buttons .btn {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      background-color: #ddd;
+      color: #000;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn.upcoming {
+      background-color: #ccc;
+      margin-top: 30px;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .top-bar select {
+      padding: 8px 10px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+    }
+
+    .timetable-btn {
+      background-color: #000;
+      color: #fff;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .timetable-heading {
+      margin-bottom: 15px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #fff;
+    }
+
+    thead th {
+      background-color: #eee;
+      padding: 12px;
+      text-align: left;
+      border-bottom: 2px solid #ccc;
+    }
+
+    tbody td {
+      padding: 10px;
+      border: 1px solid #ccc;
+    }
+
+    .form-container {
+      background-color: white;
+      padding: 30px 40px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+      margin: auto;
+    }
+
+    .form-container h2 {
+      color: #6a0dad;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    .time-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .time-row > div {
+      flex: 1;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+    .button-row button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .cancel-btn {
+      background-color: #ccc;
+      color: #000;
+    }
+
+    .save-btn {
+      background-color: #6a0dad;
+      color: #fff;
+    }
+
+    .hide {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2>Schedule Sync</h2>
+      <ul>
+        <li>Dashboard</li>
+        <li>Calendar</li>
+        <li id="request-leave-btn" style="cursor:pointer;">Request Leave</li>
+        <li>Inbox</li>
+      </ul>
+      <div class="menu-buttons">
+        <button class="btn meeting">Meeting</button>
+        <button class="btn scheduling">Scheduling</button>
+      </div>
+      <button class="btn upcoming">Upcoming Event</button>
+    </aside>
+
+    <main class="main-content">
+      <!-- Leave request section (hidden by default) -->
+      <div id="leave-section" class="form-container hide">
+        <h2>Request Leave</h2>
+        <label for="leave-day">Day</label>
+        <select id="leave-day">
+          <option value="monday">Monday</option>
+          <option value="tuesday">Tuesday</option>
+          <option value="wednesday">Wednesday</option>
+          <option value="thrusday">Thursday</option>
+          <option value="friday">Friday</option>
+          <option value="saturday">Saturday</option>
+        </select>
+        <label for="leave-reason">Reason for Leave</label>
+        <input type="text" id="leave-reason" placeholder="Reason..." />
+        <div class="button-row">
+          <button id="leave-cancel" class="cancel-btn">Cancel</button>
+          <button id="leave-submit" class="save-btn">Submit</button>
+        </div>
+      </div>
+
+      <h2 class="timetable-heading">Time Table</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Days/Time</th>
+            <th>Period 1</th><th>Period 2</th><th>Period 3</th><th>Period 4</th>
+            <th>Period 5</th><th>Period 6</th><th>Period 7</th><th>Period 8</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Generate 6 rows for each day -->
+          <tr><td>Monday</td><td id="monday1"></td><td id="monday2"></td><td id="monday3"></td><td id="monday4"></td><td id="monday5"></td><td id="monday6"></td><td id="monday7"></td><td id="monday8"></td></tr>
+          <tr><td>Tuesday</td><td id="tuesday1"></td><td id="tuesday2"></td><td id="tuesday3"></td><td id="tuesday4"></td><td id="tuesday5"></td><td id="tuesday6"></td><td id="tuesday7"></td><td id="tuesday8"></td></tr>
+          <tr><td>Wednesday</td><td id="wednesday1"></td><td id="wednesday2"></td><td id="wednesday3"></td><td id="wednesday4"></td><td id="wednesday5"></td><td id="wednesday6"></td><td id="wednesday7"></td><td id="wednesday8"></td></tr>
+          <tr><td>Thursday</td><td id="thrusday1"></td><td id="thrusday2"></td><td id="thrusday3"></td><td id="thrusday4"></td><td id="thrusday5"></td><td id="thrusday6"></td><td id="thrusday7"></td><td id="thrusday8"></td></tr>
+          <tr><td>Friday</td><td id="friday1"></td><td id="friday2"></td><td id="friday3"></td><td id="friday4"></td><td id="friday5"></td><td id="friday6"></td><td id="friday7"></td><td id="friday8"></td></tr>
+          <tr><td>Saturday</td><td id="saturday1"></td><td id="saturday2"></td><td id="saturday3"></td><td id="saturday4"></td><td id="saturday5"></td><td id="saturday6"></td><td id="saturday7"></td><td id="saturday8"></td></tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+
+  
+  <script>
+    // Fetch and display only the logged-in teacher's timetable
+    let arr = [];
+
+    // Leave section elements
+    const leaveSection = document.getElementById('leave-section');
+    const requestLeaveBtn = document.getElementById('request-leave-btn');
+    const leaveCancel = document.getElementById('leave-cancel');
+    const leaveSubmit = document.getElementById('leave-submit');
+    const leaveDate = document.getElementById('leave-date');
+  const leaveDay = document.getElementById('leave-day');
+    const leaveReason = document.getElementById('leave-reason');
+    const mainContent = document.querySelector('.main-content');
+
+    // Show leave section and hide timetable
+    const timetableHeading = document.querySelector('.timetable-heading');
+    const timetableTable = document.querySelector('table');
+    requestLeaveBtn.addEventListener('click', () => {
+      leaveSection.classList.remove('hide');
+      if (timetableHeading) timetableHeading.style.display = 'none';
+      if (timetableTable) timetableTable.style.display = 'none';
+    });
+    // Hide leave section and show timetable
+    leaveCancel.addEventListener('click', () => { 
+  leaveSection.classList.add('hide');
+  leaveDay.selectedIndex = 0;
+  leaveReason.value = '';
+  if (timetableHeading) timetableHeading.style.display = '';
+  if (timetableTable) timetableTable.style.display = '';
+    });
+    // Submit leave request
+    leaveSubmit.addEventListener('click', async () => {
+      const day = leaveDay.value;
+      const reason = leaveReason.value.trim();
+      if (!day || !reason) {
+        alert('Day aur reason dono bharna zaroori hai.');
+        return;
+      }
+      // Send leave request to backend
+      const res = await fetch('/api/leave', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ day, reason })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('Leave request submit ho gayi!');
+        leaveSection.classList.add('hide');
+        leaveDay.selectedIndex = 0;
+        leaveReason.value = '';
+        if (timetableHeading) timetableHeading.style.display = '';
+        if (timetableTable) timetableTable.style.display = '';
+      } else {
+        alert(data.message || 'Kuch galat ho gaya.');
+      }
+    });
+
+    function populateTimetable(arr) {
+      const days = ['monday', 'tuesday', 'wednesday', 'thrusday', 'friday', 'saturday'];
+      // Clear all cells first
+      days.forEach(dayName => {
+        for (let i = 1; i <= 8; i++) {
+          const cell = document.getElementById(`${dayName}${i}`); 
+          if (cell) cell.innerHTML = '';
+        }
+      });
+      // Fill cells with teacher's timetable
+      arr.forEach(entry => {
+        const cell = document.getElementById(`${entry.selectday}${entry.selectlecture}`);
+        if (cell) cell.innerHTML = entry.selectsubject;
+      });
+    }
+
+    // Fetch timetable for the logged-in teacher
+    function fetchTeacherTimetable() {
+      fetch('/api/teacher-timetable') 
+        .then(res => res.json())
+        .then(data => {
+          arr = data;
+          console.log('Teacher Timetable:', arr);
+          populateTimetable(arr.schedule);
+        })
+        .catch(err => console.log('Error fetching timetable:', err));
+    }
+
+    // Initialize
+    window.onload = () => {
+      fetchTeacherTimetable();
+    };
+  </script>
+</body>
+</html>
